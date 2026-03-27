@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Trash2, Clock, User } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Trash2, Clock, MessageCircle, ChevronDown } from 'lucide-react'
+import { Comments } from '@/components/shared/comments'
 import { createClient } from '@/lib/supabase/client'
 import { haptic } from '@/lib/haptics'
 import { cn, formatDate, getInitials } from '@/lib/utils'
@@ -36,6 +37,7 @@ const nextStatus = { todo: 'in_progress', in_progress: 'done', done: 'todo' } as
 
 export function TaskCard({ task, userId, userRole, familyMembers }: Props) {
   const [isDeleting, setIsDeleting] = useState(false)
+  const [showComments, setShowComments] = useState(false)
   const canDelete = userRole === 'admin' || task.created_by === userId
   const assignee = familyMembers.find(m => m.id === task.assigned_to)
   const isOverdue = task.due_date && new Date(task.due_date) < new Date() && task.status !== 'done'
@@ -140,7 +142,28 @@ export function TaskCard({ task, userId, userRole, familyMembers }: Props) {
             <span className="text-xs text-muted-foreground">{assignee.full_name?.split(' ')[0]}</span>
           </div>
         )}
+
+        <button
+          onClick={() => setShowComments(v => !v)}
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground ml-auto transition-colors"
+        >
+          <MessageCircle className="w-3.5 h-3.5" />
+          <ChevronDown className={cn('w-3 h-3 transition-transform', showComments && 'rotate-180')} />
+        </button>
       </div>
+
+      <AnimatePresence>
+        {showComments && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden border-t border-border/50 pt-3 mt-1"
+          >
+            <Comments entityId={task.id} entityType="task" userId={userId} userRole={userRole} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }

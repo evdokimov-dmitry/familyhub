@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { AuthProvider } from '@/components/providers/auth-provider'
+import { SWProvider } from '@/components/providers/sw-provider'
 import { Sidebar } from '@/components/layout/sidebar'
 import { BottomNav } from '@/components/layout/bottom-nav'
 import { Header } from '@/components/layout/header'
@@ -14,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
+    <SWProvider>
     <AuthProvider>
       <div className="flex h-full">
         {/* Десктопный сайдбар */}
@@ -37,5 +39,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Мобильная навигация */}
       <BottomNav />
     </AuthProvider>
+    </SWProvider>
   )
 }

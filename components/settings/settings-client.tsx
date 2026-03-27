@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Loader2, Copy, Check, LogOut, Crown, User } from 'lucide-react'
+import { Loader2, Copy, Check, LogOut, Crown, User, Bell, BellOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { haptic } from '@/lib/haptics'
 import { getInitials } from '@/lib/utils'
@@ -15,6 +15,8 @@ import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { AvatarUpload } from './avatar-upload'
+import { usePushNotifications } from '@/hooks/use-push-notifications'
 import type { Profile } from '@/types/database.types'
 
 interface Props {
@@ -28,6 +30,8 @@ export function SettingsClient({ profile, familyMembers }: Props) {
   const router = useRouter()
   const [copied, setCopied] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? null)
+  const { status: pushStatus, subscribe, unsubscribe } = usePushNotifications(profile?.id ?? null)
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(nameSchema),
@@ -66,13 +70,10 @@ export function SettingsClient({ profile, familyMembers }: Props) {
           <CardTitle className="text-sm font-semibold">Мой профиль</CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 space-y-4">
+          {profile && (
+            <AvatarUpload profile={{ ...profile, avatar_url: avatarUrl }} onUpdate={setAvatarUrl} />
+          )}
           <div className="flex items-center gap-4">
-            <Avatar className="w-16 h-16">
-              <AvatarImage src={profile?.avatar_url ?? undefined} />
-              <AvatarFallback className="text-xl bg-primary text-primary-foreground">
-                {getInitials(profile?.full_name)}
-              </AvatarFallback>
-            </Avatar>
             <div>
               <p className="font-semibold">{profile?.full_name ?? 'Пользователь'}</p>
               <p className="text-sm text-muted-foreground">{profile?.email}</p>
@@ -149,6 +150,34 @@ export function SettingsClient({ profile, familyMembers }: Props) {
       )}
 
       {/* Выход */}
+      {/* Push-уведомления */}
+      {pushStatus !== 'unsupported' && (
+        <Card className="border-0 shadow-sm">
+          <CardContent className="px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center">
+                <Bell className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Уведомления</p>
+                <p className="text-xs text-muted-foreground">
+                  {pushStatus === 'granted' ? 'Включены' : pushStatus === 'denied' ? 'Заблокированы в браузере' : 'Выключены'}
+                </p>
+              </div>
+            </div>
+            {pushStatus === 'granted' ? (
+              <Button variant="outline" size="sm" className="rounded-xl" onClick={unsubscribe}>
+                <BellOff className="w-4 h-4 mr-1" />Выкл
+              </Button>
+            ) : pushStatus !== 'denied' ? (
+              <Button size="sm" className="rounded-xl" onClick={subscribe}>
+                <Bell className="w-4 h-4 mr-1" />Вкл
+              </Button>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
+
       <Button
         variant="destructive"
         className="w-full rounded-xl h-12"
