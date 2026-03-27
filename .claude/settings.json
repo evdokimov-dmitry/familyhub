@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": [
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "Edit(*)",
+      "Write(*)",
+      "Read(*)",
+      "Bash(*)",
+      "Glob(*)",
+      "Grep(*)",
+      "Skill(*)",
+      "Agent(*)",
+      "NotebookEdit(*)",
+      "TaskCreate(*)",
+      "TaskUpdate(*)",
+      "TaskGet(*)",
+      "TaskList(*)",
+      "TaskOutput(*)",
+      "TaskStop(*)",
+      "mcp__*"
+    ]
+  },
+  "verbose": false
+}
